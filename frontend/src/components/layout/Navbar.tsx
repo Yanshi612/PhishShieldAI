@@ -5,11 +5,10 @@ import type { ActiveNavTab } from '../../types/scanner';
 const NAV_ITEMS: Array<{
   id: ActiveNavTab;
   label: string;
-  partBadge?: string;
 }> = [
   { id: 'scanner', label: 'Live Scanner' },
-  { id: 'history', label: 'Scan History', partBadge: 'Part 2' },
-  { id: 'analytics', label: 'Summary Stats', partBadge: 'Part 2' },
+  { id: 'history', label: 'Scan History' },
+  { id: 'analytics', label: 'Summary Stats' },
 ];
 
 export function Navbar() {
@@ -77,22 +76,17 @@ export function Navbar() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition sm:flex-initial sm:text-sm ${
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition sm:flex-initial sm:px-3.5 sm:text-sm ${
                   isActive
                     ? 'border border-cyan-500/30 bg-cyan-500/15 text-cyan-300 shadow-sm'
                     : 'border border-transparent text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span>{item.label}</span>
                 {item.id === 'history' && scanHistory.length > 0 && (
                   <span className="rounded-full bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
                     {scanHistory.length}
-                  </span>
-                )}
-                {item.partBadge && !(item.id === 'history' && scanHistory.length > 0) && (
-                  <span className="hidden rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-slate-500 md:inline-block">
-                    {item.partBadge}
                   </span>
                 )}
               </button>
