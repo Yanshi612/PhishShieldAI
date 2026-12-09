@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-protocol-canvas: #0B0F17;
+  --color-protocol-surface: #111827;
+  --color-protocol-elevated: #161F30;
+  --color-protocol-border: #1F2937;
+  --color-protocol-accent: #06B6D4;
+  --color-risk-safe: #10B981;
+  --color-risk-suspicious: #F59E0B;
+  --color-risk-phishing: #EF4444;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    background-color: #0B0F17;
+    color: #F1F5F9;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #0B0F17;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(6, 182, 212, 0.14), transparent),
+      linear-gradient(to right, rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+  }
+}
+
+/* Custom subtle scrollbars for Dark Protocol panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0F17;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
