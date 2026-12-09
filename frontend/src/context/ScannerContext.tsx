@@ -16,13 +16,37 @@ import type {
 } from '../types/scanner';
 import { ScannerContext } from './scannerContextObject';
 
+const HISTORY_STORAGE_KEY = 'phishshield.scanHistory.v1';
+const MAX_HISTORY_ITEMS = 50;
+
+function loadStoredHistory(): ScanResult[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is ScanResult =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof (item as ScanResult).id === 'string' &&
+        typeof (item as ScanResult).target === 'string' &&
+        typeof (item as ScanResult).riskScore === 'number' &&
+        Array.isArray((item as ScanResult).reasons),
+    );
+  } catch {
+    return [];
+  }
+}
+
 export function ScannerProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ScanMode>('url');
   const [inputValue, setInputValue] = useState<string>('');
   const [activeTab, setActiveTab] = useState<ActiveNavTab>('scanner');
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [currentResult, setCurrentResult] = useState<ScanResult | null>(null);
-  const [scanHistory, setScanHistory] = useState<ScanResult[]>([]);
+  const [scanHistory, setScanHistory] = useState<ScanResult[]>(() => loadStoredHistory());
   const [error, setError] = useState<string | null>(null);
   const [errorType, setErrorType] = useState<ScannerErrorType>(null);
   const [backendHealth, setBackendHealth] = useState<BackendHealth>({
@@ -133,7 +157,15 @@ export function ScannerProvider({ children }: { children: ReactNode }) {
         };
 
         setCurrentResult(result);
-        setScanHistory((prev) => [result, ...prev]);
+        setScanHistory((prev) => {
+          const next = [result, ...prev].slice(0, MAX_HISTORY_ITEMS);
+          try {
+            window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+          } catch {
+            // Ignore storage quota errors
+          }
+          return next;
+        });
         setBackendHealth({
           state: 'online',
           message: 'Engine responding normally',
@@ -163,6 +195,11 @@ export function ScannerProvider({ children }: { children: ReactNode }) {
 
   const clearHistory = useCallback(() => {
     setScanHistory([]);
+    try {
+      window.localStorage.removeItem(HISTORY_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   const selectHistoryItem = useCallback((result: ScanResult) => {
